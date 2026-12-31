@@ -9,7 +9,7 @@ machines:
     url: http://192.168.1.50:8000
     kind: openai
     # key: THE-KEY                       # only if the engine wants one
-    # stats: http://192.168.1.50:8344    # "python3 -m spark_switch --meters" on that machine prints these two lines
+    # stats: http://192.168.1.50:8345    # "python3 -m spark_switch --meters" on that machine prints these two lines
     # stats_key: THE-METERS-KEY
 
 profiles:

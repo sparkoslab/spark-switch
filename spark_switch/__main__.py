@@ -17,14 +17,14 @@ def arguments(argv):
     p = argparse.ArgumentParser(prog="python3 -m spark_switch", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--demo", action="store_true", help="two made-up machines; your settings are not read")
     p.add_argument("--lan", action="store_true", help="let your other devices use it, with a key")
-    p.add_argument("--meters", action="store_true", help="only tell another Spark Switch how busy this machine is, with a key (port 8344)")
+    p.add_argument("--meters", action="store_true", help="only tell another Spark Switch how busy this machine is, with a key (port 8345)")
     p.add_argument("--port", type=int, help="default 8343")
     p.add_argument("--host-name", action="append", default=[], help="an extra name this server answers to, e.g. box.local or host.docker.internal")
     p.add_argument("--folder", default=os.environ.get("SPARK_OS_FOLDER") or "~/.spark-os", help="where switch.yaml lives (default ~/.spark-os)")
     a = p.parse_args(argv)
     if a.meters and (a.demo or a.lan):
         p.error("--meters goes alone")
-    a.port = a.port if a.port is not None else 8344 if a.meters else 8343
+    a.port = a.port if a.port is not None else 8345 if a.meters else 8343
     return a
 
 
