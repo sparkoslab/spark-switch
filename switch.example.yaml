@@ -1,0 +1,30 @@
+# Spark Switch settings. Setup writes this file for you as ~/.spark-os/switch.yaml. Edit it by hand for what Setup can't do.
+
+machines:
+  - name: This computer
+    url: http://localhost:11434          # where its engine answers
+    kind: ollama                         # ollama, or openai for llama.cpp, vLLM, LM Studio and others like them
+    stats: here                          # meters of this computer
+  - name: Closet
+    url: http://192.168.1.50:8000
+    kind: openai
+    # key: THE-KEY                       # only if the engine wants one
+    # stats: http://192.168.1.50:8344    # "python3 -m spark_switch --meters" on that machine prints these two lines
+    # stats_key: THE-METERS-KEY
+
+profiles:
+  - name: Everyday                       # apps can ask for a profile by this name too
+    machine: This computer
+    model: "llama3.2:3b"
+  - name: Already running                # an engine you start yourself. Spark Switch only sends the questions there
+    machine: Closet
+  - name: Big one                        # Spark Switch starts and stops this one
+    machine: This computer
+    also: [Closet]                       # it needs this machine too, so that one is cleared first
+    url: http://localhost:8080           # its own address, if it isn't the machine's
+    kind: openai
+    # A list, one part per entry. There is no shell. Without stop, the program itself is ended.
+    start: ["llama-server", "-m", "~/models/big.gguf", "--port", "8080"]
+    # stop: ["docker", "stop", "big-model"]
+
+active: Everyday

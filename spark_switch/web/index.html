@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Spark Switch</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="switch.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand"><img src="icon.svg" alt="" width="36" height="36"><div><h1>Spark Switch</h1><p id="sum" class="dim" role="status">Connecting</p></div></div>
+  <div class="row"><span id="mode" class="pill" hidden>Demo, made up</span><button id="gear" class="round" aria-label="Setup" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM8 14.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Z"/></svg></button></div>
+</header>
+<p id="lost" role="alert" hidden></p>
+<p id="trouble" role="alert" hidden></p>
+
+<main id="main" hidden>
+  <section id="now" class="glass" aria-labelledby="big">
+    <div class="grow"><p class="dim" id="over">Your apps talk to</p><h2 id="big"></h2><p id="small" class="dim"></p></div>
+    <div id="doing"></div>
+  </section>
+  <h2 class="h">Models</h2>
+  <div id="profiles"></div>
+  <h2 class="h">Machines</h2>
+  <div id="machines"></div>
+  <div class="cols">
+    <section class="glass card" aria-labelledby="ha"><h3 id="ha">For your apps</h3><p class="dim">Enter this once. It stays the same when you change the model.</p><dl id="facts"></dl></section>
+    <section class="glass card" aria-labelledby="ht"><h3 id="ht">Try it</h3><form id="try"><input id="say" placeholder="Ask the active model" aria-label="Question" autocomplete="off"><button class="primary">Ask</button></form><p id="answer" aria-live="polite"></p><p id="by" class="dim num"></p></section>
+  </div>
+</main>
+
+<dialog id="setup" class="glass float" aria-labelledby="st">
+  <div class="row"><h2 class="grow" id="st">Setup</h2><button type="button" class="round" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <h3>1. Where do your models run?</h3>
+  <ul id="ms"></ul>
+  <form id="addm"><input id="url" placeholder="http://192.168.1.50:11434" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Address of an engine"><button>Look there</button></form>
+  <p class="dim"><small>The address of Ollama, llama.cpp, vLLM or LM Studio, on this computer or in your home network. Addresses on the internet are refused.</small></p>
+  <h3>2. Which ones do you want to switch between?</h3>
+  <ul id="ps"></ul>
+  <p id="wrong" role="alert"></p>
+  <button class="primary" id="save">Save</button>
+  <p class="dim"><small id="where"></small></p>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+<script src="setup.js"></script>
+</body>
+</html>

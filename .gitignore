@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+build/
+dist/
+*.egg-info/
+switch.yaml
+/switch/
+.DS_Store
