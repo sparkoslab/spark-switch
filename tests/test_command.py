@@ -59,7 +59,7 @@ class Command(unittest.TestCase):
             p = self.begin("--demo", "--port", str(port))
             out = p.communicate(timeout=20)[0]
         self.assertEqual(p.returncode, 1)
-        self.assertRegex(out, r"^Port %d is already in use, maybe by another copy of Spark Switch\. Try: python3 -m spark_switch --port \d+\n$" % port)
+        self.assertRegex(out, r"^Port %d is already in use, maybe by another copy of Spark Switch\. Try: python3 -m spark_switch --demo --port \d+\n$" % port)
 
     def test_broken_settings_are_said_in_one_line(self):
         with tempfile.TemporaryDirectory() as t:

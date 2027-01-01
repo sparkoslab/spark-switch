@@ -45,7 +45,7 @@ def main(argv=None):
         raise SystemExit("Spark Switch needs Python 3.9 or newer")
     args = arguments(argv)
     folder = Path(args.folder).expanduser().absolute()
-    srv = web.reserve(args.port, args.lan or args.meters, "--meters " if args.meters else "")
+    srv = web.reserve(args.port, args.lan or args.meters, "".join(w + " " for w, on in (("--meters", args.meters), ("--demo", args.demo), ("--lan", args.lan)) if on))
     try:
         if args.meters:
             key = web.kept_key(folder / "switch" / "meters-key")

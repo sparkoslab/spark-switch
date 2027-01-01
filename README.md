@@ -6,7 +6,7 @@ Run your own AI models and swap them whenever you like, without touching your ap
 
 ## Try it in ten seconds
 
-You need Python 3.9 or newer. Nothing to install.
+You need Python 3.9 or newer, and git. Nothing to install.
 
 ```bash
 git clone https://github.com/sparkoslab/spark-switch
@@ -17,6 +17,8 @@ python3 -m spark_switch --demo
 Open <http://localhost:8343>. Press **Coding**, and ask something while it loads: your question waits and the new model answers it. The machines, meters and answers are made up. No model runs, and the demo doesn't read your settings or contact anybody.
 
 If the port is taken you get one line that says so. Add `--port 18343`.
+
+> **Tried:** the demo, on a Mac (Python 3.9) and in a bare Linux container (Python 3.14), clicked through in Chromium and in WebKit, the engine Safari uses. **Not proven yet:** switching with a real Ollama, vLLM, llama.cpp or LM Studio, a real phone, Windows.
 
 ## Use it for real
 
