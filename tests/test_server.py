@@ -112,8 +112,9 @@ class Doors(Case):
 
     def test_files(self):
         self.start(self.pair())
-        for path, code in (("/", 200), ("/app.js", 200), ("/setup.js", 200), ("/switch.css", 200), ("/glass.css", 200), ("/icon.svg", 200), ("/../config.py", 404), ("/%2e%2e/config.py", 404), ("/%00", 404), ("/nope", 404), ("/api/nope", 404)):
-            self.assertEqual(self.ask("GET", path)[0], code, path)
+        for path, code in (("/", 200), ("/app.js", 200), ("/setup.js", 200), ("/switch.css", 200), ("/glass.css", 200), ("/icon.svg", 200), ("/../config.py", 404), ("/%2e%2e/config.py", 404), ("/%00", 404), ("/nope", 404), ("/api/nope", 404), ("/" + "a" * 300, 404), ("/" + "a/" * 3000, 404)):
+            self.assertEqual(self.ask("GET", path)[0], code, path[:60])
+        self.assertEqual(self.ask("GET", "http://[x/", Host="localhost")[0], 400)
         self.ask("GET", "/")
         self.assertIn("default-src 'self'", self.heads["Content-Security-Policy"])
 

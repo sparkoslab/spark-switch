@@ -119,7 +119,11 @@ def handler_for(app, hosts, key):
         def safely(self):
             try:
                 if self.allowed():
-                    app(self, urllib.parse.unquote(urllib.parse.urlsplit(self.path).path))
+                    try:
+                        path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+                    except ValueError:                       # half an IPv6 address
+                        raise Problem("bad address") from None
+                    app(self, path)
             except Problem as e:
                 self.fail(e.code, str(e))
             except (OSError, Stopped):                       # the app went away
@@ -131,6 +135,15 @@ def handler_for(app, hosts, key):
         do_GET = do_HEAD = do_POST = safely
 
     return Handler
+
+
+def page_file(path):
+    """The file in the web folder, or None: outside it, not there, or a name no file can have (too long, or with a zero byte in it)."""
+    try:
+        f = (WEB / (path.lstrip("/") or "index.html")).resolve()
+        return f if f.is_relative_to(WEB) and f.is_file() else None
+    except (OSError, ValueError):
+        return None
 
 
 def make_handler(site):
@@ -175,8 +188,8 @@ def make_handler(site):
             return h.json({"done": do(b), "state": state(h)})
         if path == "/api/state":
             return h.json(state(h)) if h.here() or h.known() else h.fail(401, "open the link from the Spark Switch page first")
-        f = (WEB / (path.lstrip("/") or "index.html")).resolve() if "\0" not in path else WEB
-        if not f.is_relative_to(WEB) or not f.is_file():
+        f = page_file(path)
+        if not f:
             return h.fail(404, "not found")
         h.send(200, f.read_bytes(), MIME.get(f.suffix, "application/octet-stream"))
     return handler_for(app, lambda: site.hosts, lambda: site.key)
