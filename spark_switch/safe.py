@@ -61,7 +61,8 @@ def connection(url, timeout=5):
         except OSError as e:
             error = e
     else:
-        raise NoAnswer("nothing answers at %s:%d (%s)" % (u.hostname, port, getattr(error, "strerror", None) or "no answer"))
+        why = "" if isinstance(error, (ConnectionRefusedError, TimeoutError, socket.timeout)) else " (%s)" % (getattr(error, "strerror", None) or type(error).__name__)
+        raise NoAnswer("nothing answers at %s:%d%s" % (u.hostname, port, why))
     conn = http.client.HTTPConnection(u.hostname, port, timeout=timeout)
     conn.auto_open = 0                                       # it may never look up the name again by itself
     try:
@@ -95,8 +96,8 @@ def ask(url, path, body=None, key="", timeout=5, hold=None):
         return out
     except (TimeoutError, socket.timeout):
         raise NoAnswer("no answer") from None
-    except (OSError, http.client.HTTPException, ValueError, AttributeError) as e:          # the last two: it was cut off by somebody else
-        raise NoAnswer("the connection broke (%s)" % (getattr(e, "strerror", None) or type(e).__name__)) from None
+    except (OSError, http.client.HTTPException, ValueError, AttributeError):          # the last two: it was cut off by somebody else
+        raise NoAnswer("it went away before it answered") from None
     finally:
         conn.close()
 

@@ -9,6 +9,9 @@ from . import safe
 from .cluster import Stopped
 
 
+PATHS = ("/v1/chat/completions", "/v1/responses", "/v1/completions")          # what most apps use, what OpenAI's newest programs use, and what old ones use
+
+
 def is_gone(sock):
     """Has the app hung up? It only looks; nothing is taken from the line."""
     try:
@@ -18,13 +21,18 @@ def is_gone(sock):
 
 
 def forward(cluster, handler, path, body):
-    """Answers one POST. `handler` is the web server's request."""
+    """Answers one POST, in the engine's own words. `handler` is the web server's request. Every address in PATHS names its model the same way."""
     app = handler.connection
     t = cluster.target(body.get("model"), lambda: is_gone(app))
     fine, over, conn = False, threading.Event(), None
     try:
-        cluster.fill_in(t)
-        conn = safe.connection(t["url"])
+        try:
+            cluster.fill_in(t)
+            conn = safe.connection(t["url"])
+        except safe.NotLocal:
+            raise
+        except safe.NoAnswer as e:
+            raise safe.NoAnswer("%s: %s. Is %s running there? Start it and ask again" % (t["machine"], e, "Ollama" if t["kind"] == "ollama" else "its engine")) from None
         conn.sock.settimeout(None)                           # a big model may think for a long time before its first word
         line = conn.sock
 
@@ -41,10 +49,10 @@ def forward(cluster, handler, path, body):
         try:
             conn.request("POST", safe.split(t["url"])[0].path.rstrip("/") + path, json.dumps({**body, "model": t["model"]}), head)
             r = conn.getresponse()
-        except (OSError, http.client.HTTPException) as e:
+        except (OSError, http.client.HTTPException):
             if is_gone(app):
                 raise Stopped from None
-            raise safe.NoAnswer("%s hung up before it answered (%s)" % (t["machine"], type(e).__name__)) from None
+            raise safe.NoAnswer("%s stopped before it answered. Is %s still running there? Ask again when it is" % (t["machine"], "Ollama" if t["kind"] == "ollama" else "its engine")) from None
         size = r.headers.get("Content-Length")
         handler.send_response(r.status)
         for k, v in (("Content-Type", r.headers.get("Content-Type") or "application/json"), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("X-Spark-Model", plain(t["model"])), ("X-Spark-Machine", plain(t["machine"])),

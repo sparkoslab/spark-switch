@@ -1,7 +1,7 @@
 """The small web server this app runs on. Plain Python, nothing to install.
 
 Two kinds of visitors:
-- apps, under /v1, speaking the language of the OpenAI API: /v1/models and /v1/chat/completions
+- apps, under /v1, speaking the language of the OpenAI API: /v1/models, /v1/chat/completions, /v1/responses and /v1/completions
 - the page, under / and /api
 
 Safe by default:
@@ -166,9 +166,12 @@ def make_handler(site):
                 return h.fail(401, "this needs the key of Spark Switch as its API key. It is on the page, on the computer it runs on")
             if path == "/v1/models" and read:
                 return h.json({"object": "list", "data": [{"id": n, "object": "model", "created": 0, "owned_by": "spark-switch"} for n in c.names()]})
-            if path == "/v1/chat/completions" and not read:
+            if path.startswith("/v1/models/") and read:
+                name = path[len("/v1/models/"):]
+                return h.json({"id": name, "object": "model", "created": 0, "owned_by": "spark-switch"}) if name in c.names() else h.fail(404, "there is no model called %s here" % name)
+            if path in proxy.PATHS and not read:
                 return proxy.forward(c, h, path, h.body())
-            return h.fail(404, "Spark Switch has /v1/models (GET) and /v1/chat/completions (POST)")
+            return h.fail(404, "Spark Switch has /v1/models (GET), and %s (POST)" % ", ".join(proxy.PATHS))
         if not read:
             if h.headers.get("X-Spark") != "1":
                 return h.fail(403, "missing X-Spark header")

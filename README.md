@@ -20,7 +20,7 @@ Open <http://localhost:8343>. Press **Coding**, and ask something while it loads
 
 If the port is taken you get one line that says so. Add `--port 18343`.
 
-> **Tried:** the demo, on a Mac (Python 3.9) and in a bare Linux container (Python 3.14), clicked through in Chromium and in WebKit, the engine Safari uses. **Not proven yet:** switching with a real Ollama, vLLM, llama.cpp or LM Studio, a real phone, Windows.
+> **Tried:** the demo, on a Mac (Python 3.9) and in a bare Linux container (Python 3.14), clicked through in Chromium and in WebKit, the engine Safari uses. And [real switching with Ollama and llama.cpp](#how-far-it-is-tested). **Not proven yet:** vLLM, LM Studio, a real phone, Windows.
 
 ## Use it for real
 
@@ -46,7 +46,7 @@ curl http://localhost:8343/v1/chat/completions -d '{"model":"spark","messages":[
 | One of your profile names, like `Coding` | That profile's model, without switching to it |
 | A model one of your machines has | That model there |
 
-Answers come through word by word. When an app hangs up, the model is told to stop. The headers `X-Spark-Model` and `X-Spark-Machine` say who answered.
+Apps may use `/v1/chat/completions`, the newer `/v1/responses` or the older `/v1/completions`, as far as your engine knows them. Answers come through word by word. When an app hangs up, the model is told to stop. The headers `X-Spark-Model` and `X-Spark-Machine` say who answered.
 
 ![On a phone-sized screen](docs/phone.jpg)
 
@@ -99,17 +99,21 @@ This prints an address with a key, for apps and for the page. Other devices can 
 
 | | State |
 |---|---|
-| Switching, waiting, stopping, going back, streaming, settings, keys, page | 63 automatic tests against pretend engines, with a real browser engine (Chromium) at phone and desktop size |
+| Switching, waiting, stopping, going back, streaming, settings, keys, page | 72 automatic tests against pretend engines and recorded answers of real ones, with a real browser engine (Chromium) at phone and desktop size |
 | "The demo touches nothing" | A test writes down every program, file and outside address it uses. There are none |
 | macOS and Linux | The tests pass on both. On Linux without the browser part |
 | A real model on another machine | Two short questions to a 30B model, one of them streamed, came back right |
 | Meters | Read on a Mac with an Apple chip and on a Linux machine with an NVIDIA chip |
-| **Real switching with Ollama, vLLM, llama.cpp or LM Studio** | **Not tried yet.** It follows their documented addresses, and the tests start and stop small stand-in programs |
+| **Real switching with Ollama** 0.40.26 | Tried on January 2, 2027, on a processor, with llama3.2:1b and qwen3:0.6b: answers being written were finished first, questions that waited were all answered by the new model, Stop while loading, Ollama off and on again |
+| **Real switching with llama.cpp** (llama-server, build 10358) | Tried the same day: Spark Switch started and ended two of them by command, went back to the old one when a command failed, and changed between them and Ollama |
+| OpenAI's own Python program, 3.77 | Chat, streaming, tools, its newer and older addresses, the list of models. A picture for a model that can't see gets Ollama's own clear error |
+| vLLM, LM Studio | **Not tried yet.** It follows their documented addresses |
 | AMD and Intel graphics, Windows, Safari, Firefox | **Not tried.** There is no meter for AMD or Intel cards |
 
 Good to know:
 
-- Only chat (`/v1/chat/completions`) and the list of models. No embeddings, pictures or speech.
+- Only text answers and the list of models. No embeddings, no making of pictures, no speech. A picture in a question goes through, if your model can see.
+- Ollama quietly drops the oldest part of a question that is longer than the model holds, and without a big graphics card that is 4,096 tokens. Start it with a higher `OLLAMA_CONTEXT_LENGTH` for long texts.
 - An engine with several models often doesn't say which one is in memory. The page then says so.
 - Two copies of Spark Switch don't know about each other.
 

@@ -243,9 +243,13 @@ class Cluster:
                     self.on.add(old["name"])
                     says += " %s is back" % old["name"] if says else ""
                 except Problem as x:
-                    says = "%s %s didn't come back either: %s" % (says, old["name"], x)
+                    off = isinstance(x, safe.NoAnswer) and not x.status and not old["start"]
+                    if off and says:                         # the whole engine is off, so nothing is lost: it answers again as soon as somebody starts it
+                        says = "%s %s stays picked, and answers when it is back" % (says, old["name"])
+                    else:
+                        says = "%s %s didn't come back either: %s" % (says, old["name"], x)
                     with self.news:
-                        self.active = None
+                        self.active = old["name"] if off else None
             with self.news:
                 self.trouble = says.strip() if not followed else self.trouble
         except Exception as e:                               # a bug must not leave the apps waiting forever
@@ -418,7 +422,7 @@ class Cluster:
         out = []
         if self.demo:                                        # the demo doesn't look at your real engines
             return out
-        for port, kind in ((11434, "ollama"), (8000, "openai"), (8080, "openai"), (1234, "openai")):          # Ollama, vLLM, llama.cpp, LM Studio
+        for port, kind in ((11434, "ollama"), (8000, "openai"), (8080, "openai"), (9931, "openai"), (1234, "openai")):          # Ollama, vLLM, llama.cpp (which says it will move to 9931), LM Studio
             try:
                 out.append({"url": "http://localhost:%d" % port, "kind": kind, "models": self.models("http://localhost:%d" % port, kind)["models"]})
             except Problem:

@@ -6,6 +6,7 @@ from spark_switch import config, demo
 from spark_switch.cluster import Cluster
 
 from .helpers import GB, Case, wait
+from .recorded import Engine
 
 try:
     from playwright.sync_api import sync_playwright
@@ -112,6 +113,21 @@ class Page(Case):
         p.get_by_text('There is already a profile called "Coding"').wait_for()
         p.click("[data-close]")
         self.assertEqual(self.c.active, "Everyday")
+
+    def test_the_first_minutes_with_ollama(self):
+        e, c = Engine(self, "ollama thinking"), self.cluster(None, self.folder())
+        c.find = lambda url=None: [{"url": e.url, "kind": "ollama", "models": c.models(e.url, "ollama")["models"]}]
+        watch, c.watch = c.watch, lambda: None               # nobody has looked at the machine yet
+        p = self.open(c)
+        p.wait_for_selector("#ps li")
+        self.assertEqual(p.locator("#ps [aria-checked=true]").count(), 3)            # everything it found is ready to switch between, not only the first
+        p.click("#save")
+        p.wait_for_selector("#profiles button")
+        self.assertEqual(p.locator("#profiles .pill").all_inner_texts(), ["Switch to it"] * 3)          # it said "Not there" about models that were there
+        c.watch = watch
+        c.watch()
+        p.click("[data-profile='qwen3:0.6b']")
+        p.wait_for_selector("[data-profile='qwen3:0.6b'] .pill.live")
 
     def test_names_are_only_text(self):
         m = self.machine("X", {"<img src=x onerror=alert(1)>": GB})
