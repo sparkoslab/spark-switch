@@ -1,6 +1,10 @@
 """A running Spark Switch on a free port, with the demo's pretend machines behind it. No model runs, and nothing leaves this computer."""
 import http.client
 import json
+import os
+import signal
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -12,6 +16,20 @@ from spark_switch.cluster import Cluster
 
 ROOT = Path(__file__).resolve().parents[1]
 GB = 10 ** 9
+
+
+def windowed():
+    """For Popen: a window of its own on Windows, where Ctrl-C goes to everybody in the same window. Elsewhere Ctrl-C switched on, which it isn't for tests run in the background."""
+    return {"creationflags": subprocess.CREATE_NEW_CONSOLE} if os.name == "nt" else {"preexec_fn": lambda: signal.signal(signal.SIGINT, signal.SIG_DFL)}
+
+
+def ctrl_c(p):
+    """Press Ctrl-C in the window of a program started with windowed()."""
+    if os.name == "nt":
+        subprocess.run([sys.executable, "-c", "import ctypes, sys\nk = ctypes.windll.kernel32\nk.FreeConsole()\nk.AttachConsole(int(sys.argv[1]))\n"
+                        "k.SetConsoleCtrlHandler(None, 1)\nk.GenerateConsoleCtrlEvent(0, 0)", str(p.pid)], check=True)
+    else:
+        p.send_signal(signal.SIGINT)
 
 
 def wait(fn, what="", secs=15):

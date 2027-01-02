@@ -1,0 +1,41 @@
+# Does a stranger's first start of this app work, and do its tests pass? On GitHub's own machines, after every push.
+name: Tested on Windows, macOS and Linux
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PAGE: http://localhost:8343/
+  DATA: api/state
+jobs:
+  stranger:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        python: ["3.9", "3.15"]
+        include:
+          - {os: ubuntu-24.04, python: "3.9"}            # the last Ubuntu there with a Python this old
+          - {os: ubuntu-latest, python: "3.15"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        id: python
+        with:
+          python-version: ${{ matrix.python }}
+      - name: The README's commands, word for word
+        run: python .github/try_readme.py demo python3
+      - name: The same with py, as on most Windows computers
+        if: ${{ !cancelled() && steps.python.outcome == 'success' && runner.os == 'Windows' }}
+        env:
+          PY_PYTHON: ${{ matrix.python }}
+        run: python .github/try_readme.py demo py
+      - name: The tests
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
+        run: python .github/try_readme.py tests

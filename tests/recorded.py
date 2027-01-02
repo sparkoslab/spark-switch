@@ -4,8 +4,14 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 
 REAL = json.loads((Path(__file__).parent / "real_answers.json").read_text(encoding="utf-8"))
+
+
+def http_bind(self):                                         # asks for no computer name: that can take half a minute on a Mac
+    TCPServer.server_bind(self)
+    self.server_name, self.server_port = self.server_address[:2]
 
 
 class Engine:
@@ -55,6 +61,7 @@ class Engine:
 
         class Server(ThreadingHTTPServer):
             daemon_threads = True
+            server_bind = http_bind
 
             def handle_error(self, *a):
                 pass

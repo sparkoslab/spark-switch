@@ -11,13 +11,14 @@ from spark_switch.cluster import Stopped
 from .helpers import GB, Case, wait
 
 ENGINE = textwrap.dedent('''
-    import json, sys
+    import json, socket, sys
     from http.server import BaseHTTPRequestHandler, HTTPServer
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def do_GET(self):
             b = json.dumps({"data": [{"id": "real-name"}]}).encode()
             self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    socket.getfqdn = lambda name="": name    # the server asks the network for this computer's name first, 35 seconds on GitHub's Macs
     HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
 ''')
 

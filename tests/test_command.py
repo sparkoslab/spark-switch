@@ -1,6 +1,5 @@
 """The program as a person starts it."""
 import os
-import signal
 import socket
 import subprocess
 import sys
@@ -9,7 +8,7 @@ import unittest
 import urllib.request
 from pathlib import Path
 
-from .helpers import ROOT, wait
+from .helpers import ROOT, ctrl_c, wait, windowed
 
 # writes down every program started, every address looked up or connected to, and every file opened for writing
 WATCH = """import sys, runpy
@@ -27,7 +26,7 @@ runpy.run_module("spark_switch", run_name="__main__")"""
 
 class Command(unittest.TestCase):
     def begin(self, *args, code=None, **env):
-        p = subprocess.Popen([sys.executable, *(["-c", code] if code else ["-m", "spark_switch"]), *args], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", **env})
+        p = subprocess.Popen([sys.executable, *(["-c", code] if code else ["-m", "spark_switch"]), *args], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", **env}, **windowed())
         self.addCleanup(p.stdout.close)
         self.addCleanup(lambda: p.poll() is None and (p.kill(), p.wait()))
         return p
@@ -48,7 +47,7 @@ class Command(unittest.TestCase):
             if path == "api/setup":
                 wait(lambda: b'"job": null' in urllib.request.urlopen("http://localhost:%d/api/state" % port, timeout=5).read())
             urllib.request.urlopen(urllib.request.Request("http://localhost:%d/%s" % (port, path), body, {"X-Spark": "1"}), timeout=20).read()
-        p.send_signal(signal.SIGTERM)
+        ctrl_c(p) if os.name == "nt" else p.terminate()
         self.assertEqual((p.wait(10), p.stdout.read()), (0, ""))
 
     def test_port_in_use(self):
