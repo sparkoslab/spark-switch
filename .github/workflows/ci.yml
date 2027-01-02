@@ -1,0 +1,83 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ci:
+    name: Ubuntu Linux (Python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest
+      - name: Demo server smoke check
+        run: |
+          python - << 'PY'
+          import shlex, signal, subprocess, time, urllib.request
+          proc = subprocess.Popen(shlex.split('python -m spark_switch --demo'))
+          try:
+              deadline = time.time() + 30
+              last_err = None
+              while time.time() < deadline:
+                  if proc.poll() is not None:
+                      raise SystemExit(f"Demo server exited early with code {proc.returncode}")
+                  try:
+                      with urllib.request.urlopen('http://127.0.0.1:8343/', timeout=3) as r1:
+                          assert r1.status == 200 and len(r1.read()) > 100
+                      with urllib.request.urlopen('http://127.0.0.1:8343/api/state', timeout=3) as r2:
+                          assert r2.status == 200 and len(r2.read()) > 2
+                      print("Demo smoke OK:", 'http://127.0.0.1:8343/', 'http://127.0.0.1:8343/api/state')
+                      break
+                  except Exception as e:
+                      last_err = e
+                      time.sleep(0.5)
+              else:
+                  raise SystemExit(f"Demo server did not respond in time: {last_err}")
+          finally:
+              proc.send_signal(signal.SIGINT)
+              try:
+                  proc.wait(timeout=10)
+              except subprocess.TimeoutExpired:
+                  proc.terminate()
+                  proc.wait(timeout=5)
+          PY
+      - name: Zero-hardcoded-IP & privacy lint
+        run: |
+          python - << 'PY'
+          import pathlib, re, subprocess, sys
+          pat = re.compile(
+              r"(?:\b10\.0\.0\.[1-9]\d*(?![0-9/])"
+              r"|(?:(?<![A-Za-z0-9._/-])(?:/Users/|/home/)|[A-Z]:\\Users\\)(?!you\b|user\b|me\b|runner\b)[A-Za-z][\w.-]*"
+              r"|\b[\w-]+\.ts\.net\b"
+              r"|-----BEGIN [A-Z ]*PRIVATE KEY)",
+              re.I,
+          )
+          skip_ext = {".png",".jpg",".jpeg",".gif",".webp",".mp4",".webm",".stl",".3mf",".step",".stp",".woff",".woff2",".ttf",".ico",".gz",".zip",".wav",".mp3",".pdf",".pmtiles"}
+          files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          hits = []
+          for rel in files:
+              if rel == ".github/workflows/ci.yml":
+                  continue
+              p = pathlib.Path(rel)
+              if not p.is_file() or p.suffix.lower() in skip_ext:
+                  continue
+              txt = p.read_text(encoding="utf-8", errors="ignore")
+              for i, line in enumerate(txt.splitlines(), 1):
+                  if "privacy-gate: ok" in line:
+                      continue
+                  if pat.search(line):
+                      hits.append(f"{rel}:{i}")
+          if hits:
+              print("PRIVACY/IP LINT FAILED:", hits[:20], file=sys.stderr)
+              sys.exit(1)
+          print(f"Privacy/IP lint OK ({len(files)} tracked files checked)")
+          PY

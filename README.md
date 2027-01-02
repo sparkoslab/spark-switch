@@ -1,6 +1,6 @@
 # Spark Switch
 
-[![License: free for personal use](https://img.shields.io/badge/license-PolyForm_Noncommercial_1.0.0-blue)](LICENSE) [![Commercial use: paid license](https://img.shields.io/badge/commercial_use-paid_license-orange)](COMMERCIAL_LICENSE.md)
+[![CI](https://github.com/sparkoslab/spark-switch/actions/workflows/ci.yml/badge.svg)](https://github.com/sparkoslab/spark-switch/actions/workflows/ci.yml) [![License: free for personal use](https://img.shields.io/badge/license-PolyForm_Noncommercial_1.0.0-blue)](LICENSE) [![Commercial use: paid license](https://img.shields.io/badge/commercial_use-paid_license-orange)](COMMERCIAL_LICENSE.md)
 
 Run your own AI models and swap them whenever you like, without touching your apps. They keep one address and one model name. Spark Switch sends each question to the model that is loaded, on whichever of your machines it runs.
 
