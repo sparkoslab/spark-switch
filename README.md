@@ -133,9 +133,13 @@ It is plain Python and plain JavaScript, with no build step and no packages.
 
 It works alone, and with the other [Spark OS Lab](https://github.com/sparkoslab/spark-os) apps: `spark-os install switch`.
 
+Found it useful? A star helps other people find it. Something broken? [Open an issue](https://github.com/sparkoslab/spark-switch/issues).
+
+**Running multi-model local AI servers?** See the [Dual-DGX Spark Local AI Field Guide](https://sparkoslab.github.io/kits/#field-guide) and the [Local AI Agent Benchmark & Multi-GPU Ops Kit](https://sparkoslab.github.io/kits/#agent-eval).
+
 ## License
 
-**Free for personal use**: your home, your home lab, learning and hobby projects, under the [PolyForm Noncommercial License 1.0.0](LICENSE). **If you use it to make money, you need a paid license**: [what counts, and how to get one](COMMERCIAL_LICENSE.md).
+**Free for personal use**: your home, your home lab, learning and hobby projects, under the [PolyForm Noncommercial License 1.0.0](LICENSE). **If you use it to make money, you need a paid license**: [what counts, and how to get one](COMMERCIAL_LICENSE.md) ([sparkoslab.github.io/licensing](https://sparkoslab.github.io/licensing/)).
 
 Everything up to commit [`9a63a94`](https://github.com/sparkoslab/spark-switch/tree/9a63a94) came out under MIT, and those copies stay MIT.
 
