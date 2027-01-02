@@ -8,7 +8,7 @@ Run your own AI models and swap them whenever you like, without touching your ap
 
 ## Try it in ten seconds
 
-You need Python 3.9 or newer, and git. Nothing to install.
+You need Python 3.9 or newer, and git. On Windows, type `py` where it says `python3`. Nothing to install.
 
 ```bash
 git clone https://github.com/sparkoslab/spark-switch
@@ -20,7 +20,9 @@ Open <http://localhost:8343>. Press **Coding**, and ask something while it loads
 
 If the port is taken you get one line that says so. Add `--port 18343`.
 
-> **Tried:** the demo, on a Mac (Python 3.9) and in a bare Linux container (Python 3.14), clicked through in Chromium and in WebKit, the engine Safari uses. And [real switching with Ollama and llama.cpp](#how-far-it-is-tested). **Not proven yet:** vLLM, LM Studio, a real phone, Windows.
+> **Tested on Windows and Linux by GitHub's machines** on January 2, 2027, with Python 3.9 and 3.15 ([the run](https://github.com/sparkoslab/spark-switch/actions/runs/53333270289)): the commands above word for word, the page, Ctrl-C and the app's own tests, except those that need a browser, an extra package or another system. It happens again after every change. On macOS so far only on our own Mac, with Python 3.9 and 3.14.
+>
+> **Tried:** the demo, on a Mac (Python 3.9) and in a bare Linux container (Python 3.14), clicked through in Chromium and in WebKit, the engine Safari uses. And [real switching with Ollama and llama.cpp](#how-far-it-is-tested). **Not proven yet:** vLLM, LM Studio, a real phone, a person at a real Windows computer.
 
 ## Use it for real
 
@@ -108,7 +110,8 @@ This prints an address with a key, for apps and for the page. Other devices can 
 | **Real switching with llama.cpp** (llama-server, build 10358) | Tried the same day: Spark Switch started and ended two of them by command, went back to the old one when a command failed, and changed between them and Ollama |
 | OpenAI's own Python program, 3.77 | Chat, streaming, tools, its newer and older addresses, the list of models. A picture for a model that can't see gets Ollama's own clear error |
 | vLLM, LM Studio | **Not tried yet.** It follows their documented addresses |
-| AMD and Intel graphics, Windows, Safari, Firefox | **Not tried.** There is no meter for AMD or Intel cards |
+| Windows and Linux | The demo and the tests, except those that need a browser, an extra package or another system, on GitHub's machines. **Not yet by a person at a real Windows computer** |
+| AMD and Intel graphics, Safari, Firefox | **Not tried.** There is no meter for AMD or Intel cards |
 
 Good to know:
 
