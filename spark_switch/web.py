@@ -238,14 +238,18 @@ def reserve(port, lan, extra=""):
         raise SystemExit("Can't use port %d (%s). %s" % (port, getattr(e, "strerror", None) or e, hint)) from None
 
 
-def kept_key(path):
-    """A long random key, made once and kept where only you can read it."""
-    path = Path(path)
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as fh:
-            fh.write(secrets.token_urlsafe(32))
-    return path.read_text().strip()
+def kept_key(f):
+    """The key in this file, made once and readable only by you. An empty or cut-off file (a full disk, a crash) gets a new key, because an
+    empty key would let everybody in."""
+    f = Path(f)
+    key = f.read_text(errors="replace").strip() if f.exists() else ""
+    if len(key) < 16:
+        key, new = secrets.token_urlsafe(32), f.with_name(f.name + ".new")
+        f.parent.mkdir(parents=True, exist_ok=True)
+        with open(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as fh:
+            fh.write(key)
+        os.replace(new, f)
+    return key
 
 
 def start(srv, site, key=None, names=()):

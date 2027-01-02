@@ -7,7 +7,7 @@ name = "spark-switch"
 description = "One address for your own AI models, whichever one is loaded and on whichever machine."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
+license = { text = "PolyForm-Noncommercial-1.0.0" }
 dynamic = ["version"]
 dependencies = []
 

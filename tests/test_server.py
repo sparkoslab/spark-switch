@@ -1,9 +1,11 @@
 """What apps and the page get, over real HTTP."""
 import http.client
 import json
+import tempfile
 import threading
 import time
 import unittest
+from pathlib import Path
 
 from spark_switch import web
 
@@ -140,6 +142,18 @@ class Doors(Case):
         f = self.folder() / "switch" / "key"
         key = web.kept_key(f)
         self.assertEqual((len(key), web.kept_key(f)), (43, key))
+
+
+
+class Key(unittest.TestCase):
+    def test_an_empty_key_file_gets_a_new_key(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "switch" / "key"
+            key = web.kept_key(f)
+            self.assertEqual(web.kept_key(f), key)
+            for left in ("", "abc"):                         # what a full disk or a crash can leave behind
+                f.write_text(left)
+                self.assertGreaterEqual(len(web.kept_key(f)), 32)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 # Spark Switch
 
+[![License: free for personal use](https://img.shields.io/badge/license-PolyForm_Noncommercial_1.0.0-blue)](LICENSE) [![Commercial use: paid license](https://img.shields.io/badge/commercial_use-paid_license-orange)](COMMERCIAL_LICENSE.md)
+
 Run your own AI models and swap them whenever you like, without touching your apps. They keep one address and one model name. Spark Switch sends each question to the model that is loaded, on whichever of your machines it runs.
 
 ![The demo: two made-up machines and four models](docs/demo.jpg)
@@ -131,4 +133,10 @@ It is plain Python and plain JavaScript, with no build step and no packages.
 
 It works alone, and with the other [Spark OS Lab](https://github.com/sparkoslab/spark-os) apps: `spark-os install switch`.
 
-MIT license. Spark Switch isn't made by or connected with Ollama, vLLM, llama.cpp, LM Studio, NVIDIA or Apple.
+## License
+
+**Free for personal use**: your home, your home lab, learning and hobby projects, under the [PolyForm Noncommercial License 1.0.0](LICENSE). **If you use it to make money, you need a paid license**: [what counts, and how to get one](COMMERCIAL_LICENSE.md).
+
+Everything up to commit [`9a63a94`](https://github.com/sparkoslab/spark-switch/tree/9a63a94) came out under MIT, and those copies stay MIT.
+
+Spark Switch isn't made by or connected with Ollama, vLLM, llama.cpp, LM Studio, NVIDIA or Apple.
